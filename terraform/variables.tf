@@ -58,3 +58,15 @@ variable "admin_object_id" {
   description = "Entra ID object ID of the human admin who gets 'Key Vault Secrets Officer' on the vault."
   type        = string
 }
+
+variable "k3s_version" {
+  description = "k3s version installed by cloud-init (see github.com/k3s-io/k3s/releases)."
+  type        = string
+  default     = "v1.36.6+k3s1"
+}
+
+variable "k9s_version" {
+  description = "k9s version installed by cloud-init (see github.com/derailed/k9s/releases)."
+  type        = string
+  default     = "v0.51.0"
+}

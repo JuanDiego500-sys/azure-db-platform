@@ -32,6 +32,13 @@ resource "azurerm_linux_virtual_machine" "main" {
 
   disable_password_authentication = true
 
+  # cloud-init: runs once on first boot. Changing it forces the VM to be REPLACED.
+  custom_data = base64encode(templatefile("${path.module}/cloud-init.yaml.tftpl", {
+    admin_username = var.admin_username
+    k3s_version    = var.k3s_version
+    k9s_version    = var.k9s_version
+  }))
+
   admin_ssh_key {
     username   = var.admin_username
     public_key = trimspace(var.ssh_public_key)
