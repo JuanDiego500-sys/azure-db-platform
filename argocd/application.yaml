@@ -1,0 +1,27 @@
+# Tells Argo CD to keep the cluster in sync with this repo's k8s/ folder.
+# Applied ONCE by hand (bootstrap); after that, Git is the source of truth.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: azure-db-platform
+  namespace: argocd            # Applications live in Argo CD's own namespace
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/JuanDiego500-sys/azure-db-platform.git
+    targetRevision: main       # branch to follow
+    path: k8s                  # folder to deploy
+    directory:
+      recurse: true            # also read subfolders (k8s/database/...)
+
+  destination:
+    server: https://kubernetes.default.svc   # "this same cluster"
+    namespace: database                       # default namespace for the resources
+
+  syncPolicy:
+    automated:
+      prune: true      # delete from the cluster what you delete from Git
+      selfHeal: true   # undo manual changes made with kubectl
+    syncOptions:
+      - CreateNamespace=true   # create the "database" namespace if missing
