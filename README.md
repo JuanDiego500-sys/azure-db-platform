@@ -5,7 +5,9 @@ and **Argo CD** deploys **PostgreSQL** (with **pgvector**) into a lightweight Ku
 This repository is the single source of truth.
 
 > 🚧 **Work in progress.**
-> See the [roadmap](#roadmap) for current status.
+> Phases 1–4 run on Azure. While I set up a new Azure subscription, phases 5–10 are built and tested
+> on a **local k3s cluster** ([k3d](https://k3d.io) on Docker Desktop). The `k8s/` and `argocd/` manifests
+> are the same ones the Azure VM will use. See the [roadmap](#roadmap) for current status.
 
 ## Architecture
 
@@ -36,6 +38,7 @@ GitHub (source of truth)
 |---|---|
 | [`terraform/`](terraform/) | Azure infrastructure as code |
 | [`k8s/`](k8s/) | Kubernetes manifests that Argo CD deploys |
+| [`argocd/`](argocd/) | Argo CD bootstrap: the `Application` that watches `k8s/` |
 | [`.github/workflows/`](.github/workflows/) | CI/CD pipelines |
 | [`docs/`](docs/) | Guides, diagrams, and screenshots |
 | [`scripts/`](scripts/) | Helper scripts |
@@ -43,15 +46,24 @@ GitHub (source of truth)
 ## Roadmap
 
 - [x] 1. Foundations: repo structure, license, tooling
-- [ ] 2. Local Terraform: network, VM, Key Vault
-- [ ] 3. Remote backend for Terraform state
-- [ ] 4. CI/CD with GitHub Actions (OIDC)
-- [ ] 5. k3s on the VM
-- [ ] 6. Argo CD (GitOps)
-- [ ] 7. PostgreSQL + pgvector (`app_db`, `vector_db`)
+- [x] 2. Local Terraform: network, VM, Key Vault
+- [x] 3. Remote backend for Terraform state (Azure Storage, Entra ID auth)
+- [x] 4. CI/CD with GitHub Actions (OIDC): plan on PRs, apply on `main`, manual destroy
+- [ ] 5. k3s on the VM: cloud-init code written (draft PR), apply pending the new Azure subscription; tested locally with k3d
+- [x] 6. Argo CD (GitOps): `Application` syncing `k8s/` from `main` (local cluster)
+- [ ] 7. PostgreSQL + pgvector (`app_db`, `vector_db`): in progress
 - [ ] 8. Secrets with Azure Key Vault
 - [ ] 9. Verification with k9s
 - [ ] 10. Final documentation
+
+## Run it locally (no Azure needed)
+
+```powershell
+# Requires Docker Desktop, k3d and kubectl
+k3d cluster create dbplat --image rancher/k3s:v1.36.6-k3s1 --k3s-arg "--disable=traefik@server:0"
+```
+
+Then install Argo CD and apply the `Application` as described in [`argocd/README.md`](argocd/README.md).
 
 ## About
 
