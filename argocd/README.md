@@ -2,14 +2,29 @@
 
 Bootstrap configuration for **Argo CD**, the GitOps controller that runs inside the k3s cluster.
 
+This folder uses the **App of Apps** pattern: one root `Application` creates one child
+`Application` per component.
+
 | File | What it does |
 |---|---|
-| `application.yaml` | Argo CD `Application` that watches the `k8s/` folder on the `main` branch and keeps the cluster in sync with it (auto-sync, prune, self-heal). |
+| `root-app.yaml` | Root `Application`. Watches `argocd/apps/` and creates every child Application found there. The only manifest applied by hand. |
+| `apps/postgres.yaml` | Child `Application`: PostgreSQL + pgvector from `k8s/database/` into the `database` namespace. |
+
+```
+root ──► argocd/apps/postgres.yaml ──► k8s/database/ (StatefulSet, Service, ConfigMap)
+```
+
+**To add a component:** add its manifests (e.g. `k8s/<component>/`), add a child Application
+in `argocd/apps/`, open a PR and merge. The root app picks it up automatically.
+
+All Applications use auto-sync with `prune` and `selfHeal`. None of them has the
+`resources-finalizer`, so deleting an Application **orphans** its resources instead of
+deleting them (important for the database and its PVC).
 
 ## Why this folder is outside `k8s/`
 
-`k8s/` is *what* Argo CD deploys. This folder holds the instruction that tells Argo CD *where to look*.
-It is the only manifest applied by hand (the "chicken-and-egg" step). After that, every change goes through Git.
+`k8s/` is *what* Argo CD deploys. This folder holds the instructions that tell Argo CD *where to look*.
+`root-app.yaml` is the only manifest applied by hand (the "chicken-and-egg" step). After that, every change goes through Git.
 
 ## Bootstrap (once per cluster)
 
@@ -18,8 +33,8 @@ It is the only manifest applied by hand (the "chicken-and-egg" step). After that
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml
 
-# 2. Point Argo CD at this repo
-kubectl apply -f argocd/application.yaml
+# 2. Point Argo CD at this repo (root app -> creates the child apps)
+kubectl apply -f argocd/root-app.yaml
 ```
 
 ## Open the web UI
