@@ -1,0 +1,63 @@
+# PostgreSQL 18 + pgvector as a single-replica StatefulSet.
+# Data lives in a PersistentVolumeClaim, so it survives pod restarts.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+spec:
+  serviceName: postgres          # the Service that gives pods their DNS name
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres              # "the pods I manage are the ones with this label"
+  template:                      # blueprint for the pod
+    metadata:
+      labels:
+        app: postgres            # must match the selector above
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:0.8.7-pg18-trixie
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            # Password comes from the Secret created by hand (Phase 8: ESO creates it)
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            # PostgreSQL 18+ images store data under /var/lib/postgresql/18/docker
+            - name: data
+              mountPath: /var/lib/postgresql
+            # The ConfigMap files appear here and run on first startup
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: init-scripts
+          configMap:
+            name: postgres-init   # the ConfigMap from file 1
+  volumeClaimTemplates:           # one disk per pod: postgres-0 -> data-postgres-0
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
