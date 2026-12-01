@@ -1,0 +1,26 @@
+# Child Application (created by "root"): PostgreSQL + pgvector from k8s/database/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: postgres
+  namespace: argocd
+  # No resources-finalizer on purpose: if this Application is deleted, the
+  # StatefulSet and its PVC stay (orphaned) instead of losing the data.
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/JuanDiego500-sys/azure-db-platform.git
+    targetRevision: main
+    path: k8s/database
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: database
+
+  syncPolicy:
+    automated:
+      prune: true      # delete from the cluster what you delete from Git
+      selfHeal: true   # undo manual changes made with kubectl
+    syncOptions:
+      - CreateNamespace=true

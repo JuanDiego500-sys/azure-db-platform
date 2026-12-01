@@ -1,0 +1,20 @@
+# Init SQL for PostgreSQL.
+# The postgres image runs every *.sql file in /docker-entrypoint-initdb.d/
+# ONLY on first startup (when the data directory is empty).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  labels:
+    app: postgres
+data:
+  01-create-databases.sql: |
+    -- Regular relational database for the application
+    CREATE DATABASE app_db;
+
+    -- Database for vector embeddings
+    CREATE DATABASE vector_db;
+
+    -- Switch to vector_db and enable pgvector there only
+    \connect vector_db
+    CREATE EXTENSION IF NOT EXISTS vector;

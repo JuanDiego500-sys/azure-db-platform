@@ -7,7 +7,9 @@ variable "project_name" {
 variable "location" {
   description = "Azure region where resources will be created."
   type        = string
-  default     = "eastus"
+  # Azure for Students only allows: brazilsouth, westus, spaincentral,
+  # francecentral, northcentralus (policy "Allowed resource deployment regions").
+  default = "northcentralus"
 }
 
 variable "tags" {
@@ -23,12 +25,15 @@ variable "allowed_ssh_cidr" {
   description = "Your public IP in CIDR notation (e.g. 203.0.113.10/32). Only this address can SSH to the VM."
   type        = string
 }
-# B2s was unavailable for this Free Trial subscription in eastus
-# (SkuNotAvailable / NotAvailableForSubscription), so we use D2als_v7.
+# VM size history:
+# - Free Trial (eastus): B2s unavailable (SkuNotAvailable) -> D2als_v7.
+# - Azure for Students (northcentralus): D2als_v7 family quota is 0
+#   (OperationNotAllowed ... StandardDalsv7Family Cores quota) -> B2als_v2.
+#   Check quotas with: az vm list-usage -l <region> -o table
 variable "vm_size" {
-  description = "Azure VM size. D2als_v7 = 2 vCPU (AMD) / 4 GB RAM, ~USD 0.08/hour."
+  description = "Azure VM size. B2als_v2 = 2 vCPU (AMD, burstable) / 4 GB RAM, cheaper than D2als_v7."
   type        = string
-  default     = "Standard_D2als_v7"
+  default     = "Standard_B2als_v2"
 }
 
 variable "admin_username" {

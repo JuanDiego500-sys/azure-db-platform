@@ -1,0 +1,17 @@
+# Headless Service for the postgres StatefulSet.
+# Gives a stable DNS name: postgres.database.svc.cluster.local
+# and a per-pod name: postgres-0.postgres.database.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres                 # must match serviceName in the StatefulSet
+  labels:
+    app: postgres
+spec:
+  clusterIP: None                # "headless": DNS points straight to the pod IP
+  selector:
+    app: postgres                # send traffic to pods with this label
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres       # the named port from the StatefulSet
