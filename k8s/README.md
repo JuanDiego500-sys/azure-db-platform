@@ -5,19 +5,6 @@ Nothing here is applied by hand: **a merge to `main` is a deployment.**
 
 ## database/
 
-PostgreSQL 18 with the [pgvector](https://github.com/pgvector/pgvector)
-git pull
-git switch -c docs/k8s-readme
-
-Replace the content of k8s/README.md with:
-
-# k8s
-
-Kubernetes manifests that **Argo CD** watches and deploys to the k3s cluster.
-Nothing here is applied by hand: **a merge to `main` is a deployment.**
-
-## database/
-
 PostgreSQL 18 with the [pgvector](https://github.com/pgvector/pgvector) extension.
 
 | File | Object | Purpose |
@@ -35,6 +22,8 @@ PostgreSQL 18 with the [pgvector](https://github.com/pgvector/pgvector) extensio
 - **The password is not in Git.** The StatefulSet reads it from the Secret
   `postgres-credentials`. For now it is created by hand; in Phase 8 the
   External Secrets Operator creates it from Azure Key Vault.
+- **Deleting the PVC deletes the data.** The `local-path` storage class uses
+  reclaim policy `Delete`: a new empty disk is created and the init SQL runs again.
 
 ### Prerequisite (until Phase 8)
 
