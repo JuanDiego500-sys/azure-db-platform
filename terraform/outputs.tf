@@ -27,3 +27,8 @@ output "key_vault_uri" {
   description = "URI used by apps and External Secrets Operator to reach the vault."
   value       = azurerm_key_vault.main.vault_uri
 }
+
+output "vm_identity_client_id" {
+  description = "Client ID of the VM's managed identity. External Secrets Operator uses it (identityId) to read Key Vault."
+  value       = azurerm_user_assigned_identity.vm.client_id
+}

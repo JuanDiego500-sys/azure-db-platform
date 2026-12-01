@@ -21,6 +21,15 @@ resource "azurerm_network_interface" "vm" {
   }
 }
 
+# User-assigned (not system-assigned) identity: it is a separate resource, so it
+# and its Key Vault role SURVIVE when the VM is replaced (custom_data, SSH key...).
+resource "azurerm_user_assigned_identity" "vm" {
+  name                = "id-vm-${var.project_name}"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  tags                = var.tags
+}
+
 resource "azurerm_linux_virtual_machine" "main" {
   name                  = "vm-${var.project_name}"
   location              = azurerm_resource_group.main.location
@@ -31,6 +40,14 @@ resource "azurerm_linux_virtual_machine" "main" {
   tags                  = var.tags
 
   disable_password_authentication = true
+
+  # Managed identity ("badge"): lets processes on the VM (External Secrets
+  # Operator) get Azure tokens from the local metadata endpoint (IMDS),
+  # without any stored password. Used to read secrets from Key Vault.
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.vm.id]
+  }
 
   # cloud-init: runs once on first boot. Changing it forces the VM to be REPLACED.
   custom_data = base64encode(templatefile("${path.module}/cloud-init.yaml.tftpl", {
