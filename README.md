@@ -38,7 +38,7 @@ GitHub (source of truth)
 |---|---|
 | [`terraform/`](terraform/) | Azure infrastructure as code |
 | [`k8s/`](k8s/) | Kubernetes manifests that Argo CD deploys |
-| [`argocd/`](argocd/) | Argo CD bootstrap: the `Application` that watches `k8s/` |
+| [`argocd/`](argocd/) | Argo CD "App of Apps": the root `Application` and one child app per component |
 | [`.github/workflows/`](.github/workflows/) | CI/CD pipelines |
 | [`docs/`](docs/) | Guides, diagrams, and screenshots |
 | [`scripts/`](scripts/) | Helper scripts |
@@ -50,8 +50,8 @@ GitHub (source of truth)
 - [x] 3. Remote backend for Terraform state (Azure Storage, Entra ID auth)
 - [x] 4. CI/CD with GitHub Actions (OIDC): plan on PRs, apply on `main`, manual destroy
 - [ ] 5. k3s on the VM: cloud-init code written (draft PR), apply pending the new Azure subscription; tested locally with k3d
-- [x] 6. Argo CD (GitOps): `Application` syncing `k8s/` from `main` (local cluster)
-- [ ] 7. PostgreSQL + pgvector (`app_db`, `vector_db`): in progress
+- [x] 6. Argo CD (GitOps): App of Apps, one `Application` per component, synced from `main` (local cluster)
+- [x] 7. PostgreSQL 18 + pgvector (`app_db`, `vector_db`) as a StatefulSet, deployed by Argo CD (local cluster)
 - [ ] 8. Secrets with Azure Key Vault
 - [ ] 9. Verification with k9s
 - [ ] 10. Final documentation
@@ -63,7 +63,7 @@ GitHub (source of truth)
 k3d cluster create dbplat --image rancher/k3s:v1.36.6-k3s1 --k3s-arg "--disable=traefik@server:0"
 ```
 
-Then install Argo CD and apply the `Application` as described in [`argocd/README.md`](argocd/README.md).
+Then install Argo CD and apply the root `Application` as described in [`argocd/README.md`](argocd/README.md).
 
 ## About
 
