@@ -9,6 +9,7 @@ This folder uses the **App of Apps** pattern: one root `Application` creates one
 |---|---|
 | `root-app.yaml` | Root `Application`. Watches `argocd/apps/` and creates every child Application found there. The only manifest applied by hand. |
 | `apps/postgres.yaml` | Child `Application`: PostgreSQL + pgvector from `k8s/database/` into the `database` namespace. |
+| `apps/external-secrets.yaml` | Child `Application`: External Secrets Operator from its official **Helm chart** (pinned `2.15.0`) into the `external-secrets` namespace. |
 
 ```
 root ──► argocd/apps/postgres.yaml ──► k8s/database/ (StatefulSet, Service, ConfigMap)
