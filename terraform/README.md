@@ -16,7 +16,7 @@ The Terraform state is **not** stored in this repo. It lives in Azure Storage
 | Setting | Value |
 |---|---|
 | Resource group | `rg-tfstate` (separate, never destroyed by this project) |
-| Storage account | `sttfstatem9espg` (no access keys, Azure AD auth only) |
+| Storage account | `sttfstate97nlwj` (no access keys, Azure AD auth only) |
 | Container / blob | `tfstate` / `azure-db-platform.tfstate` |
 
 The backend is created once with [`../scripts/bootstrap-backend.ps1`](../scripts/bootstrap-backend.ps1).

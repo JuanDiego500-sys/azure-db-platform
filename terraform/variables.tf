@@ -7,7 +7,9 @@ variable "project_name" {
 variable "location" {
   description = "Azure region where resources will be created."
   type        = string
-  default     = "eastus"
+  # Azure for Students only allows: brazilsouth, westus, spaincentral,
+  # francecentral, northcentralus (policy "Allowed resource deployment regions").
+  default = "northcentralus"
 }
 
 variable "tags" {
