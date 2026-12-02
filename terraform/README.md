@@ -5,8 +5,14 @@ Infrastructure as code for Azure.
 ## What it creates
 
 - Resource group, virtual network, subnet, and network security group (SSH only from my IP)
-- Linux VM (`Standard_D2als_v7`) that will run k3s, with a daily auto-shutdown
-- Azure Key Vault (RBAC mode) for secrets
+- Linux VM (`Standard_B2als_v2`, Ubuntu 24.04) with a daily auto-shutdown.
+  **cloud-init** (`cloud-init.yaml.tftpl`) installs k3s and k9s on the first boot.
+- User-assigned **managed identity** for the VM, with *Key Vault Secrets User* on the vault
+  (External Secrets Operator uses it to read secrets; it survives VM replacements)
+- Azure Key Vault (RBAC mode); my user gets *Key Vault Secrets Officer*
+
+Region: `northcentralus` (allowed by the Azure for Students region policy).
+Changing `custom_data` or the SSH key **replaces** the VM (`-/+`).
 
 ## State
 
