@@ -1,0 +1,30 @@
+# Quickly (cold email tool) + its PostgreSQL, in the "outreach" namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: outreach
+  namespace: argocd
+  # No resources-finalizer: deleting this app keeps the Postgres PVC (the data).
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JuanDiego500-sys/azure-db-platform.git
+    targetRevision: main
+    path: commerce-agent/k8s/outreach
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: outreach
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # ESO's CRDs (ExternalSecret...) may not exist yet on the first sync: retry instead
+    # of failing forever (Argo CD never re-tries a failed auto-sync of the same commit).
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
+    syncOptions:
+      - CreateNamespace=true

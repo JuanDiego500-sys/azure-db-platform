@@ -1,0 +1,57 @@
+# Atomic CRM frontend: static files served by nginx (image built from images/crm/).
+apiVersion: v1
+kind: Service
+metadata:
+  name: crm-frontend
+  labels:
+    app: crm-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: crm-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crm-frontend
+  labels:
+    app: crm-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crm-frontend
+  template:
+    metadata:
+      labels:
+        app: crm-frontend
+    spec:
+      containers:
+        - name: nginx
+          # Tag = VERSION in .github/workflows/commerce-agent-images.yml.
+          image: ghcr.io/juandiego500-sys/commerce-crm:0.1.0
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: config               # overwrite only config.js, keep the rest of the image
+              mountPath: /usr/share/nginx/html/config.js
+              subPath: config.js
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: config
+          configMap:
+            name: crm-config

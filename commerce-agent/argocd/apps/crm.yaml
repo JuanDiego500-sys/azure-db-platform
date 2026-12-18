@@ -1,0 +1,30 @@
+# Atomic CRM frontend + its MCP server, in the "crm" namespace.
+# The CRM data lives in Supabase Cloud (free tier), not in the cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: crm
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JuanDiego500-sys/azure-db-platform.git
+    targetRevision: main
+    path: commerce-agent/k8s/crm
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: crm
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # ESO's CRDs (ExternalSecret...) may not exist yet on the first sync: retry instead
+    # of failing forever (Argo CD never re-tries a failed auto-sync of the same commit).
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
+    syncOptions:
+      - CreateNamespace=true
