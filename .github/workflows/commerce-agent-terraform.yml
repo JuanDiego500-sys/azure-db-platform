@@ -1,0 +1,68 @@
+# commerce-agent Terraform: PR -> fmt + validate + plan (a check). Merge to main -> plan + apply.
+# Same OIDC identity and GitHub secrets as the platform; a different state file.
+name: commerce-agent-terraform
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "commerce-agent/terraform/**"
+      - ".github/workflows/commerce-agent-terraform*.yml"
+  push:
+    branches: [main]
+    paths:
+      - "commerce-agent/terraform/**"
+      - ".github/workflows/commerce-agent-terraform*.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write # OIDC login to Azure
+  contents: read
+
+# Own group: the platform's Terraform jobs use another state, so they may run in parallel.
+concurrency:
+  group: commerce-agent-terraform
+  cancel-in-progress: false
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_allowed_ssh_cidr: ${{ secrets.TF_VAR_ALLOWED_SSH_CIDR }}
+  TF_VAR_admin_object_id: ${{ secrets.TF_VAR_ADMIN_OBJECT_ID }}
+  TF_VAR_ssh_public_key: ${{ vars.TF_VAR_SSH_PUBLIC_KEY }}
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: commerce-agent/terraform
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.16"
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init
+        run: terraform init -input=false
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform plan
+        run: terraform plan -input=false -lock-timeout=120s -out=tfplan
+
+      # Only after a merge (or a manual run) on main: the merge is the approval.
+      - name: Terraform apply
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: terraform apply -input=false -lock-timeout=120s tfplan

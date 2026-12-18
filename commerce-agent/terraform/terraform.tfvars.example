@@ -1,0 +1,4 @@
+# Copy this file to terraform.tfvars and put your real values in it (git-ignored).
+allowed_ssh_cidr = "203.0.113.10/32"
+ssh_public_key   = "ssh-ed25519 AAAA... me@laptop"
+admin_object_id  = "00000000-0000-0000-0000-000000000000"
