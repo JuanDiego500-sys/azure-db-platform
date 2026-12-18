@@ -18,5 +18,13 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    # ESO's CRDs (ExternalSecret...) may not exist yet on the first sync: retry instead
+    # of failing forever (Argo CD never re-tries a failed auto-sync of the same commit).
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
     syncOptions:
       - CreateNamespace=true
