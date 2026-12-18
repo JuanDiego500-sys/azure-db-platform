@@ -1,0 +1,21 @@
+#cloud-config
+# Runs ONCE, on the VM's first boot (cloud-init).
+# Rendered by Terraform: every $${...} below is replaced before upload.
+# Debug on the VM: sudo cat /var/log/cloud-init-output.log
+
+package_update: true # apt update before running commands
+
+runcmd:
+  # k3s: single-node Kubernetes. Traefik (ingress) disabled to save RAM;
+  # we will reach services through SSH tunnels instead.
+  - curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" sh -s - --disable traefik
+
+  # Give the admin user its own kubeconfig, so kubectl/k9s work without sudo.
+  - mkdir -p /home/${admin_username}/.kube
+  - cp /etc/rancher/k3s/k3s.yaml /home/${admin_username}/.kube/config
+  - chown -R ${admin_username}:${admin_username} /home/${admin_username}/.kube
+  - chmod 600 /home/${admin_username}/.kube/config
+  - echo 'export KUBECONFIG=$HOME/.kube/config' >> /home/${admin_username}/.bashrc
+
+  # k9s: terminal UI for Kubernetes (single binary from GitHub releases).
+  - curl -sfL https://github.com/derailed/k9s/releases/download/${k9s_version}/k9s_Linux_amd64.tar.gz | tar -xz -C /usr/local/bin k9s

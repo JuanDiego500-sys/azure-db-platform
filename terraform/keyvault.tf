@@ -30,3 +30,12 @@ resource "azurerm_role_assignment" "kv_secrets_officer_me" {
   role_definition_name = "Key Vault Secrets Officer"
   principal_id         = var.admin_object_id
 }
+
+# Let the VM's managed identity READ secrets (not create, change or delete them).
+# External Secrets Operator on the VM uses it to copy secrets into Kubernetes.
+# The CI identity may assign this role thanks to its conditional RBAC Administrator role.
+resource "azurerm_role_assignment" "kv_secrets_user_vm" {
+  scope                = azurerm_key_vault.main.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.vm.principal_id
+}
