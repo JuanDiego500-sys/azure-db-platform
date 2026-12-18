@@ -1,0 +1,63 @@
+# Atomic CRM MCP server (image built from images/crm-mcp/). Claude Code connects to
+# http://localhost:3000/mcp through kubectl port-forward and logs in with Supabase OAuth.
+apiVersion: v1
+kind: Service
+metadata:
+  name: crm-mcp
+  labels:
+    app: crm-mcp
+spec:
+  type: ClusterIP
+  selector:
+    app: crm-mcp
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crm-mcp
+  labels:
+    app: crm-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crm-mcp
+  template:
+    metadata:
+      labels:
+        app: crm-mcp
+    spec:
+      containers:
+        - name: mcp
+          image: ghcr.io/juandiego500-sys/commerce-crm-mcp:0.1.0
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: MCP_SERVER_URL         # the URL Claude Code uses (port-forward)
+              value: http://localhost:3000
+            - name: SUPABASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: crm-config
+                  key: SUPABASE_URL
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: crm-mcp
+                  key: DATABASE_URL
+          readinessProbe:
+            tcpSocket:
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi

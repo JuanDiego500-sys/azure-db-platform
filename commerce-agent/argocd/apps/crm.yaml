@@ -1,0 +1,22 @@
+# Atomic CRM frontend + its MCP server, in the "crm" namespace.
+# The CRM data lives in Supabase Cloud (free tier), not in the cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: crm
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JuanDiego500-sys/azure-db-platform.git
+    targetRevision: main
+    path: commerce-agent/k8s/crm
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: crm
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,21 @@
+# "App of Apps" root for the commerce-agent cluster: the ONLY manifest applied by hand.
+# It watches commerce-agent/argocd/apps/ and creates one child Application per file.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  # No resources-finalizer: deleting "root" orphans the children instead of deleting data.
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JuanDiego500-sys/azure-db-platform.git
+    targetRevision: main
+    path: commerce-agent/argocd/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

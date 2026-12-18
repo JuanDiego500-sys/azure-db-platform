@@ -1,0 +1,63 @@
+# Quickly: one container serves the UI, the API and the MCP endpoint (/api/mcp) on port 8000.
+# It creates and migrates its own tables on startup.
+apiVersion: v1
+kind: Service
+metadata:
+  name: quickly
+  labels:
+    app: quickly
+spec:
+  type: ClusterIP              # not public: reach it with kubectl port-forward
+  selector:
+    app: quickly
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quickly
+  labels:
+    app: quickly
+spec:
+  replicas: 1                  # the email scheduler runs inside the app: keep ONE copy
+  strategy:
+    type: Recreate             # never two schedulers at the same time during an update
+  selector:
+    matchLabels:
+      app: quickly
+  template:
+    metadata:
+      labels:
+        app: quickly
+    spec:
+      containers:
+        - name: quickly
+          image: azowail/quickly:v2.8.2
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: quickly-db
+                  key: DATABASE_URL
+            - name: BASE_URL               # the URL I open in the browser (port-forward)
+              value: http://localhost:8000
+            - name: QUICKLY_TELEMETRY      # on by default; off for the demo
+              value: "false"
+          readinessProbe:                  # no health endpoint: "/" serves the UI without login
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi

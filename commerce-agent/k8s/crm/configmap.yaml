@@ -1,0 +1,16 @@
+# Public settings for the CRM. Nothing here is secret:
+# the browser downloads config.js, and the publishable key is meant to be public.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crm-config
+data:
+  SUPABASE_URL: https://dmcprmpijlzhqfbvuasa.supabase.co
+  # Replaces the config.js inside the frontend image (Atomic CRM reads it at runtime).
+  config.js: |
+    window._atomicCrmConfig = {
+      "supabaseUrl": "https://dmcprmpijlzhqfbvuasa.supabase.co",
+      "supabasePublishableKey": "sb_publishable_Y5Me5UoKfVNn76d4N85NRQ_dcRVmwl0",
+      "isDemo": false,
+      "attachmentsBucket": "attachments"
+    };

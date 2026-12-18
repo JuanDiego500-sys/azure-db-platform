@@ -1,0 +1,22 @@
+# Quickly (cold email tool) + its PostgreSQL, in the "outreach" namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: outreach
+  namespace: argocd
+  # No resources-finalizer: deleting this app keeps the Postgres PVC (the data).
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JuanDiego500-sys/azure-db-platform.git
+    targetRevision: main
+    path: commerce-agent/k8s/outreach
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: outreach
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

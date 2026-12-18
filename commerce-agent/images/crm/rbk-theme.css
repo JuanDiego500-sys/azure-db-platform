@@ -1,0 +1,6 @@
+/* RBK primary color (buttons, links). Replace with the official brand color.
+   ":root:root" wins over the default theme, in light and dark mode. */
+:root:root {
+  --primary: #0b3d91;
+  --primary-foreground: #ffffff;
+}
